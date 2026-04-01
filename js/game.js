@@ -144,6 +144,7 @@ const Game = {
         s.players.forEach(p => {
             p.holeCards = [];
             p.currentBet = 0;
+            p.totalInvested = 0; // Track total chips put into pot across all streets
             p.folded = false;
             p.isAllIn = false;
             p.lastAction = null;
@@ -204,6 +205,7 @@ const Game = {
         const blindAmount = Math.min(amount, player.chips);
         player.chips -= blindAmount;
         player.currentBet = blindAmount;
+        player.totalInvested += blindAmount;
         this.state.pot += blindAmount;
         if (player.chips === 0) player.isAllIn = true;
     },
@@ -357,6 +359,11 @@ const Game = {
         if (action === 'raise') s.handStats.bets++;
         if (action === 'call') s.handStats.calls++;
 
+        // Track c-bet: betting the flop after being preflop raiser
+        if (s.phase === 'flop' && action === 'raise' && s.handStats.cbetOpportunity) {
+            s.handStats.cbet = true;
+        }
+
         this.executeAction(0, action, amount);
     },
 
@@ -378,6 +385,7 @@ const Game = {
                 const toCall = Math.min(s.currentBet - player.currentBet, player.chips);
                 player.chips -= toCall;
                 player.currentBet += toCall;
+                player.totalInvested += toCall;
                 s.pot += toCall;
                 player.lastAction = 'Call';
                 if (player.chips === 0) {
@@ -388,17 +396,18 @@ const Game = {
             }
 
             case 'raise': {
-                const toCall = s.currentBet - player.currentBet;
-                let raiseAmount = Math.min(amount, player.chips);
+                // amount = total chips to put in this round (from slider or AI)
+                let totalAdd = Math.min(amount, player.chips);
 
-                // If raise amount equals all chips, it's an all-in
-                if (raiseAmount >= player.chips) {
-                    raiseAmount = player.chips;
+                // If total add equals all chips, it's an all-in
+                if (totalAdd >= player.chips) {
+                    totalAdd = player.chips;
                 }
 
-                player.chips -= raiseAmount;
-                player.currentBet += raiseAmount;
-                s.pot += raiseAmount;
+                player.chips -= totalAdd;
+                player.currentBet += totalAdd;
+                player.totalInvested += totalAdd;
+                s.pot += totalAdd;
 
                 const newBet = player.currentBet;
                 if (newBet > s.currentBet) {
@@ -410,7 +419,7 @@ const Game = {
                     player.isAllIn = true;
                     player.lastAction = 'All-In';
                 } else {
-                    player.lastAction = `Raise ${raiseAmount.toLocaleString()}`;
+                    player.lastAction = `Raise ${newBet.toLocaleString()}`;
                 }
 
                 // Reset action tracking for other players (they need to act again)
@@ -546,11 +555,11 @@ const Game = {
             : `${winnerNames} wins ${s.pot.toLocaleString()} chips`;
 
         // Record stats
-        const humanResult = results.find(r => !r.player.isAI);
+        const humanPlayer = s.players[0];
         Stats.recordHand({
             won: isHumanWinner,
-            profit: isHumanWinner ? s.pot - (s.handStats.bets + s.handStats.calls) : 0,
-            loss: !isHumanWinner ? s.players[0].currentBet : 0,
+            profit: isHumanWinner ? s.pot - humanPlayer.totalInvested : 0,
+            loss: !isHumanWinner ? humanPlayer.totalInvested : 0,
             potSize: s.pot,
             vpip: s.handStats.vpip,
             pfr: s.handStats.pfr,
@@ -577,12 +586,12 @@ const Game = {
         // Set hand info for feedback review
         const position = GTO.getPosition(0, s.dealerIndex, s.players.length);
         Feedback.setHandInfo({
-            holeCards: s.players[0].holeCards,
+            holeCards: humanPlayer.holeCards,
             communityCards: [...s.communityCards],
             position,
             won: isHumanWinner,
-            profit: isHumanWinner ? s.pot : 0,
-            loss: !isHumanWinner ? s.players[0].currentBet : 0,
+            profit: isHumanWinner ? s.pot - humanPlayer.totalInvested : 0,
+            loss: !isHumanWinner ? humanPlayer.totalInvested : 0,
         });
 
         setTimeout(() => {
@@ -603,8 +612,8 @@ const Game = {
         const humanPlayer = s.players[0];
         Stats.recordHand({
             won: isHumanWinner,
-            profit: isHumanWinner ? s.pot : 0,
-            loss: !isHumanWinner && humanPlayer.folded ? humanPlayer.currentBet : 0,
+            profit: isHumanWinner ? s.pot - humanPlayer.totalInvested : 0,
+            loss: !isHumanWinner ? humanPlayer.totalInvested : 0,
             potSize: s.pot,
             vpip: s.handStats.vpip,
             pfr: s.handStats.pfr,
@@ -624,12 +633,12 @@ const Game = {
         // Set hand info for feedback review
         const position = GTO.getPosition(0, s.dealerIndex, s.players.length);
         Feedback.setHandInfo({
-            holeCards: s.players[0].holeCards,
+            holeCards: humanPlayer.holeCards,
             communityCards: [...s.communityCards],
             position,
             won: isHumanWinner,
-            profit: isHumanWinner ? s.pot : 0,
-            loss: !isHumanWinner && humanPlayer.folded ? humanPlayer.currentBet : 0,
+            profit: isHumanWinner ? s.pot - humanPlayer.totalInvested : 0,
+            loss: !isHumanWinner ? humanPlayer.totalInvested : 0,
         });
 
         UI.renderTable(s);

@@ -1145,6 +1145,7 @@ body {
     width: 90%;
     max-width: 520px;
     max-height: 85vh;
+    overflow-y: auto;
     display: flex;
     flex-direction: column;
     box-shadow: 0 20px 80px rgba(0, 0, 0, 0.6);
@@ -1250,8 +1251,7 @@ body {
 
 /* Decision Cards */
 .review-decisions {
-    flex: 1;
-    overflow-y: auto;
+    flex: 1 0 auto;
     padding: 12px 20px;
     display: flex;
     flex-direction: column;

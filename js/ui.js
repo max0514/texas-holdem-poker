@@ -202,6 +202,13 @@ const UI = {
 
     renderCommunityCards(cards) {
         const container = document.getElementById('community-cards');
+        const existing = container.children.length;
+
+        // Only update if the number of cards changed
+        // This prevents re-triggering flip animations on every render
+        const currentCount = container.querySelectorAll('.community-card').length;
+        if (currentCount === cards.length && existing === 5) return;
+
         container.innerHTML = '';
 
         for (let i = 0; i < 5; i++) {
@@ -211,7 +218,12 @@ const UI = {
                 cardEl.innerHTML = this.renderCard(card);
                 const cardDiv = cardEl.firstElementChild;
                 cardDiv.classList.add('community-card');
-                cardDiv.style.animationDelay = `${i * 0.1}s`;
+                // Only animate newly dealt cards
+                if (i >= currentCount) {
+                    cardDiv.style.animationDelay = `${(i - currentCount) * 0.1}s`;
+                } else {
+                    cardDiv.style.animation = 'none';
+                }
                 container.appendChild(cardDiv);
             } else {
                 const placeholder = document.createElement('div');
@@ -262,8 +274,11 @@ const UI = {
 
     updateRaiseDisplay() {
         const value = parseInt(document.getElementById('raise-slider').value);
-        document.getElementById('raise-value').textContent = value.toLocaleString();
-        document.getElementById('raise-btn-amount').textContent = value.toLocaleString();
+        // Show the total bet (current bet + additional amount)
+        const playerBet = Game.state ? Game.state.players[0].currentBet : 0;
+        const totalBet = value + playerBet;
+        document.getElementById('raise-value').textContent = totalBet.toLocaleString();
+        document.getElementById('raise-btn-amount').textContent = totalBet.toLocaleString();
     },
 
     setRaise(type) {
