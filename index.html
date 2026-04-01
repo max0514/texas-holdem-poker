@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Offsuit - Texas Hold'em Poker</title>
+    <link rel="stylesheet" href="css/style.css?v=6">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Lobby Screen -->
+    <div id="lobby-screen" class="screen active">
+        <div class="lobby-container">
+            <div class="logo">
+                <div class="logo-icon">♠</div>
+                <h1>OFFSUIT</h1>
+                <p class="subtitle">Texas Hold'em Poker</p>
+            </div>
+            <div class="lobby-menu">
+                <button class="btn btn-primary" onclick="UI.startCashGame()">
+                    <span class="btn-icon">💰</span>
+                    <span class="btn-text">
+                        <strong>Cash Game</strong>
+                        <small>Play with AI opponents</small>
+                    </span>
+                </button>
+                <button class="btn btn-secondary" onclick="UI.startTournament()">
+                    <span class="btn-icon">🏆</span>
+                    <span class="btn-text">
+                        <strong>Tournament</strong>
+                        <small>Compete for the top</small>
+                    </span>
+                </button>
+                <button class="btn btn-tertiary" onclick="UI.showStats()">
+                    <span class="btn-icon">📊</span>
+                    <span class="btn-text">
+                        <strong>Statistics</strong>
+                        <small>Track your performance</small>
+                    </span>
+                </button>
+                <button class="btn btn-tertiary" onclick="UI.showSettings()">
+                    <span class="btn-icon">⚙️</span>
+                    <span class="btn-text">
+                        <strong>Settings</strong>
+                        <small>Customize your experience</small>
+                    </span>
+                </button>
+            </div>
+            <div class="lobby-footer">
+                <p>Your Chips: <span id="lobby-chips" class="chip-count">10,000</span></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Screen -->
+    <div id="game-screen" class="screen">
+        <div class="game-header">
+            <button class="back-btn" onclick="UI.backToLobby()">✕</button>
+            <div class="game-info">
+                <span id="game-type-label">Cash Game</span>
+                <span id="blinds-label">Blinds: 50/100</span>
+            </div>
+            <button class="stats-btn" onclick="UI.toggleGameStats()">📊</button>
+        </div>
+
+        <div class="poker-table">
+            <!-- Pot Display -->
+            <div class="pot-area">
+                <div id="pot-display" class="pot-display">Pot: 0</div>
+            </div>
+
+            <!-- Community Cards -->
+            <div id="community-cards" class="community-cards"></div>
+
+            <!-- Player Seats -->
+            <div id="seat-0" class="player-seat seat-0">
+                <div class="player-info">
+                    <div class="player-avatar"></div>
+                    <div class="player-name"></div>
+                    <div class="player-chips"></div>
+                </div>
+                <div class="player-cards"></div>
+                <div class="player-bet"></div>
+                <div class="dealer-chip hidden">D</div>
+                <div class="player-action-label hidden"></div>
+            </div>
+            <div id="seat-1" class="player-seat seat-1">
+                <div class="player-info">
+                    <div class="player-avatar"></div>
+                    <div class="player-name"></div>
+                    <div class="player-chips"></div>
+                </div>
+                <div class="player-cards"></div>
+                <div class="player-bet"></div>
+                <div class="dealer-chip hidden">D</div>
+                <div class="player-action-label hidden"></div>
+            </div>
+            <div id="seat-2" class="player-seat seat-2">
+                <div class="player-info">
+                    <div class="player-avatar"></div>
+                    <div class="player-name"></div>
+                    <div class="player-chips"></div>
+                </div>
+                <div class="player-cards"></div>
+                <div class="player-bet"></div>
+                <div class="dealer-chip hidden">D</div>
+                <div class="player-action-label hidden"></div>
+            </div>
+            <div id="seat-3" class="player-seat seat-3">
+                <div class="player-info">
+                    <div class="player-avatar"></div>
+                    <div class="player-name"></div>
+                    <div class="player-chips"></div>
+                </div>
+                <div class="player-cards"></div>
+                <div class="player-bet"></div>
+                <div class="dealer-chip hidden">D</div>
+                <div class="player-action-label hidden"></div>
+            </div>
+            <div id="seat-4" class="player-seat seat-4">
+                <div class="player-info">
+                    <div class="player-avatar"></div>
+                    <div class="player-name"></div>
+                    <div class="player-chips"></div>
+                </div>
+                <div class="player-cards"></div>
+                <div class="player-bet"></div>
+                <div class="dealer-chip hidden">D</div>
+                <div class="player-action-label hidden"></div>
+            </div>
+            <div id="seat-5" class="player-seat seat-5">
+                <div class="player-info">
+                    <div class="player-avatar"></div>
+                    <div class="player-name"></div>
+                    <div class="player-chips"></div>
+                </div>
+                <div class="player-cards"></div>
+                <div class="player-bet"></div>
+                <div class="dealer-chip hidden">D</div>
+                <div class="player-action-label hidden"></div>
+            </div>
+        </div>
+
+        <!-- Action Bar -->
+        <div id="action-bar" class="action-bar hidden">
+            <div class="raise-controls">
+                <input type="range" id="raise-slider" min="0" max="10000" value="200" class="raise-slider">
+                <div class="raise-presets">
+                    <button class="preset-btn" onclick="UI.setRaise('min')">Min</button>
+                    <button class="preset-btn" onclick="UI.setRaise('half')">½ Pot</button>
+                    <button class="preset-btn" onclick="UI.setRaise('pot')">Pot</button>
+                    <button class="preset-btn" onclick="UI.setRaise('allin')">All-In</button>
+                </div>
+                <div class="raise-amount">Raise to: <span id="raise-value">200</span></div>
+            </div>
+            <div class="action-buttons">
+                <button id="btn-fold" class="action-btn fold-btn" onclick="UI.playerAction('fold')">
+                    <strong>Fold</strong>
+                </button>
+                <button id="btn-check" class="action-btn check-btn" onclick="UI.playerAction('check')">
+                    <strong>Check</strong>
+                </button>
+                <button id="btn-call" class="action-btn call-btn" onclick="UI.playerAction('call')">
+                    <strong>Call</strong>
+                    <small id="call-amount"></small>
+                </button>
+                <button id="btn-raise" class="action-btn raise-btn" onclick="UI.playerAction('raise')">
+                    <strong>Raise</strong>
+                    <small id="raise-btn-amount"></small>
+                </button>
+            </div>
+        </div>
+
+        <!-- Win Display Overlay -->
+        <div id="win-display" class="win-display hidden">
+            <div class="win-content">
+                <div id="win-message" class="win-message"></div>
+                <div id="win-hand" class="win-hand"></div>
+                <div class="win-buttons">
+                    <button class="btn btn-tertiary btn-small" onclick="Feedback.showReview()">Review Hand</button>
+                    <button class="btn btn-primary btn-small" onclick="Game.nextHand()">Next Hand</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hand Review Overlay -->
+        <div id="review-overlay" class="review-overlay hidden">
+            <div class="review-panel">
+                <div class="review-header">
+                    <h2>Hand Review</h2>
+                    <button class="back-btn" onclick="Feedback.hideReview()">✕</button>
+                </div>
+                <div class="review-grade">
+                    <div id="review-grade-letter" class="grade-letter">A</div>
+                    <div class="grade-details">
+                        <div id="review-grade-score" class="grade-score">Score: 85/100</div>
+                        <div id="review-grade-summary" class="grade-summary">Well played overall</div>
+                    </div>
+                </div>
+                <div id="review-hand-info" class="review-hand-info"></div>
+                <div id="review-decisions" class="review-decisions"></div>
+                <div class="review-footer">
+                    <button class="btn btn-primary btn-small" onclick="Feedback.hideReview(); Game.nextHand();">Next Hand</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Screen -->
+    <div id="stats-screen" class="screen">
+        <div class="screen-header">
+            <button class="back-btn" onclick="UI.backToLobby()">←</button>
+            <h2>Statistics</h2>
+            <div></div>
+        </div>
+        <div class="stats-container">
+            <div class="stats-overview">
+                <div class="stat-card">
+                    <div class="stat-value" id="stat-hands">0</div>
+                    <div class="stat-label">Hands Played</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="stat-winrate">0%</div>
+                    <div class="stat-label">Win Rate</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="stat-profit">0</div>
+                    <div class="stat-label">Total Profit</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="stat-biggest">0</div>
+                    <div class="stat-label">Biggest Pot Won</div>
+                </div>
+            </div>
+            <div class="stats-advanced">
+                <h3>Advanced Stats</h3>
+                <div class="stat-row">
+                    <span>VPIP (Voluntarily Put $ In Pot)</span>
+                    <span id="stat-vpip" class="stat-val">0%</span>
+                </div>
+                <div class="stat-row">
+                    <span>PFR (Pre-Flop Raise)</span>
+                    <span id="stat-pfr" class="stat-val">0%</span>
+                </div>
+                <div class="stat-row">
+                    <span>ATS (Attempt to Steal)</span>
+                    <span id="stat-ats" class="stat-val">0%</span>
+                </div>
+                <div class="stat-row">
+                    <span>3-BET Frequency</span>
+                    <span id="stat-3bet" class="stat-val">0%</span>
+                </div>
+                <div class="stat-row">
+                    <span>C-BET Frequency</span>
+                    <span id="stat-cbet" class="stat-val">0%</span>
+                </div>
+                <div class="stat-row">
+                    <span>Aggression Factor</span>
+                    <span id="stat-af" class="stat-val">0</span>
+                </div>
+                <div class="stat-row">
+                    <span>Showdown Win Rate</span>
+                    <span id="stat-sdw" class="stat-val">0%</span>
+                </div>
+                <div class="stat-row">
+                    <span>Tournaments Won</span>
+                    <span id="stat-tourneys" class="stat-val">0</span>
+                </div>
+            </div>
+            <button class="btn btn-danger btn-small" onclick="Stats.reset()">Reset Statistics</button>
+        </div>
+    </div>
+
+    <!-- Settings Screen -->
+    <div id="settings-screen" class="screen">
+        <div class="screen-header">
+            <button class="back-btn" onclick="UI.backToLobby()">←</button>
+            <h2>Settings</h2>
+            <div></div>
+        </div>
+        <div class="settings-container">
+            <div class="setting-group">
+                <h3>Game Settings</h3>
+                <div class="setting-row">
+                    <span>Game Speed</span>
+                    <select id="setting-speed" onchange="Settings.update('speed', this.value)">
+                        <option value="fast">Fast</option>
+                        <option value="normal" selected>Normal</option>
+                        <option value="slow">Slow</option>
+                    </select>
+                </div>
+                <div class="setting-row">
+                    <span>Number of Players</span>
+                    <select id="setting-players" onchange="Settings.update('players', this.value)">
+                        <option value="2">2 (Heads Up)</option>
+                        <option value="4">4</option>
+                        <option value="6" selected>6</option>
+                    </select>
+                </div>
+                <div class="setting-row">
+                    <span>Starting Chips</span>
+                    <select id="setting-starting-chips" onchange="Settings.update('startingChips', this.value)">
+                        <option value="5000">5,000</option>
+                        <option value="10000" selected>10,000</option>
+                        <option value="25000">25,000</option>
+                        <option value="50000">50,000</option>
+                    </select>
+                </div>
+            </div>
+            <div class="setting-group">
+                <h3>Display</h3>
+                <div class="setting-row">
+                    <span>Card Back</span>
+                    <select id="setting-card-back" onchange="Settings.update('cardBack', this.value)">
+                        <option value="red">Red</option>
+                        <option value="blue" selected>Blue</option>
+                        <option value="green">Green</option>
+                        <option value="black">Black</option>
+                    </select>
+                </div>
+                <div class="setting-row">
+                    <span>Table Color</span>
+                    <select id="setting-table-color" onchange="Settings.update('tableColor', this.value)">
+                        <option value="green" selected>Classic Green</option>
+                        <option value="blue">Royal Blue</option>
+                        <option value="red">Casino Red</option>
+                        <option value="purple">Purple</option>
+                    </select>
+                </div>
+                <div class="setting-row">
+                    <span>Sound Effects</span>
+                    <label class="toggle">
+                        <input type="checkbox" id="setting-sound" checked onchange="Settings.update('sound', this.checked)">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+            <div class="setting-group">
+                <h3>Your Profile</h3>
+                <div class="setting-row">
+                    <span>Player Name</span>
+                    <input type="text" id="setting-name" value="Player" maxlength="12" onchange="Settings.update('playerName', this.value)">
+                </div>
+                <div class="setting-row">
+                    <span>Avatar</span>
+                    <div class="avatar-picker">
+                        <button class="avatar-option selected" onclick="Settings.setAvatar('😎')">😎</button>
+                        <button class="avatar-option" onclick="Settings.setAvatar('🤠')">🤠</button>
+                        <button class="avatar-option" onclick="Settings.setAvatar('🦊')">🦊</button>
+                        <button class="avatar-option" onclick="Settings.setAvatar('🐺')">🐺</button>
+                        <button class="avatar-option" onclick="Settings.setAvatar('🦁')">🦁</button>
+                        <button class="avatar-option" onclick="Settings.setAvatar('🎭')">🎭</button>
+                        <button class="avatar-option" onclick="Settings.setAvatar('👻')">👻</button>
+                        <button class="avatar-option" onclick="Settings.setAvatar('🤖')">🤖</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="js/poker.js?v=6"></script>
+    <script src="js/ai.js?v=6"></script>
+    <script src="js/gto.js?v=6"></script>
+    <script src="js/stats.js?v=6"></script>
+    <script src="js/ui.js?v=6"></script>
+    <script src="js/feedback.js?v=6"></script>
+    <script src="js/game.js?v=6"></script>
+</body>
+</html>
